@@ -12,9 +12,12 @@ package:
 source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/xarray-${{ version }}.tar.gz
   sha256: 1daa1b3e66faf64499048192d11c5e636e76c20ffa396ff25d9cad93232a3e89
+  patches:
+    # https://github.com/pydata/xarray/issues/12091
+    - datatree-registered-write-engines.patch
 
 build:
-  number: 0
+  number: 1
   noarch: python
   script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
