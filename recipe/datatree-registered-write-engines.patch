@@ -1,0 +1,25 @@
+Allow DataTree.to_netcdf to use engines registered in WRITEABLE_STORES
+
+Dataset.to_netcdf writes through any store registered in WRITEABLE_STORES,
+but DataTree.to_netcdf checks the engine against a fixed list first. Reject
+only scipy, which can't write groups.
+
+Upstream issue: https://github.com/pydata/xarray/issues/12091
+
+diff --git a/xarray/backends/writers.py b/xarray/backends/writers.py
+index befc9f7..02fd258 100644
+--- a/xarray/backends/writers.py
++++ b/xarray/backends/writers.py
+@@ -811,9 +811,10 @@ def _datatree_to_netcdf(
+     if format not in [None, *get_args(T_DataTreeNetcdfTypes)]:
+         raise ValueError("DataTree.to_netcdf only supports the NETCDF4 format")
+ 
+-    if engine not in [None, *get_args(T_DataTreeNetcdfEngine)]:
++    if engine == "scipy":
+         raise ValueError(
+-            "DataTree.to_netcdf only supports the netcdf4 and h5netcdf engines"
++            "DataTree.to_netcdf does not support the scipy engine, "
++            "which writes netCDF3 files that have no groups"
+         )
+ 
+     normalized_path = _normalize_path(filepath)
